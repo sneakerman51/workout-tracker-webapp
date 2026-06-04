@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="nav-brand">WorkoutTracker</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/sessions">Sessions</a></li>
+            <li><a href="/log" class="btn-nav">Log Workout</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Track It.<br>Lift More.<br>Get Stronger.</h1>
+            <p>WorkoutTracker helps you log every set, rep, and weight — so you can focus on progress, not paperwork.</p>
+            <a href="/log" class="btn-primary">Log a Workout</a>
+        </div>
+
+        <div class="hero-visual">
+            <div class="stat-card">
+                <div class="stat-icon">&#128170;</div>
+                <div class="stat-value">Sets</div>
+                <div class="stat-label">Track every set</div>
+            </div>
+            <div class="stat-card accent">
+                <div class="stat-icon">&#9889;</div>
+                <div class="stat-value">PRs</div>
+                <div class="stat-label">Beat your best</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">&#128200;</div>
+                <div class="stat-value">Log</div>
+                <div class="stat-label">Full history</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <div class="feature-icon">&#128221;</div>
+            <h3>Easy Logging</h3>
+            <p>Record your exercise, sets, reps, and weight in seconds. No clutter, no friction.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#128203;</div>
+            <h3>Session History</h3>
+            <p>Browse every past session at a glance. See exactly what you lifted and when.</p>
+        </div>
+        <div class="features-cta">
+            <h2>Your gym.<br>Your data.<br>Your pace.</h2>
+            <p>WorkoutTracker keeps a clean record of every training session so you always know where you left off and where you're headed.</p>
+        </div>
+    </section>
+
+</body>
+</html>

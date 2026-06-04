@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Past Sessions - Workout Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .page-header {
+            padding: 60px 64px 40px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            font-size: 15px;
+            color: #666;
+        }
+
+        .sessions-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 64px;
+        }
+
+        .sessions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .sessions-table thead {
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .sessions-table th {
+            text-align: left;
+            padding: 16px 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a2e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sessions-table td {
+            padding: 16px 0;
+            font-size: 15px;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .sessions-table tbody tr:hover {
+            background-color: #fafafa;
+        }
+
+        .session-date {
+            font-weight: 500;
+            color: #1a1a2e;
+        }
+
+        .session-exercise {
+            font-weight: 600;
+            color: #6c63ff;
+        }
+
+        .session-stats {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 64px;
+            color: #999;
+        }
+
+        .empty-state h2 {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+            color: #999;
+            margin-bottom: 24px;
+        }
+
+        .empty-state a {
+            display: inline-block;
+            background: #6c63ff;
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .empty-state a:hover {
+            background: #574fd6;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="nav-brand">WorkoutTracker</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/sessions">Sessions</a></li>
+            <li><a href="/log" class="btn-nav">Log Workout</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-header">
+        <h1>Your Workout Sessions</h1>
+        <p>Complete history of all your logged workouts.</p>
+    </div>
+
+    <div class="sessions-container">
+        {% if sessions %}
+            <table class="sessions-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Exercise</th>
+                        <th>Sets</th>
+                        <th>Reps</th>
+                        <th>Weight (lbs)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in sessions %}
+                        <tr>
+                            <td class="session-date">{{ session[0] }}</td>
+                            <td class="session-exercise">{{ session[1] }}</td>
+                            <td class="session-stats">{{ session[2] }}</td>
+                            <td class="session-stats">{{ session[3] }}</td>
+                            <td class="session-stats">{{ session[4] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <h2>No workouts yet</h2>
+                <p>Start tracking your progress by logging your first workout.</p>
+                <a href="/log">Log Your First Workout</a>
+            </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>
