@@ -24,54 +24,94 @@
         }
 
         .sessions-container {
-            max-width: 900px;
+            max-width: 800px;
             margin: 0 auto;
             padding: 40px 64px;
         }
 
-        .sessions-table {
+        .session-card {
+            border: 1px solid #f0f0f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .session-card-header {
+            background: #fafafa;
+            padding: 16px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .session-card-date {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        .session-exercise-count {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .session-exercises-table {
             width: 100%;
             border-collapse: collapse;
         }
 
-        .sessions-table thead {
-            border-bottom: 2px solid #f0f0f0;
-        }
-
-        .sessions-table th {
+        .session-exercises-table th {
             text-align: left;
-            padding: 16px 0;
-            font-size: 14px;
+            padding: 12px 24px;
+            font-size: 12px;
             font-weight: 700;
-            color: #1a1a2e;
+            color: #aaa;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            border-bottom: 1px solid #f0f0f0;
         }
 
-        .sessions-table td {
-            padding: 16px 0;
-            font-size: 15px;
+        .session-exercises-table td {
+            padding: 14px 24px;
+            font-size: 14px;
             color: #333;
             border-bottom: 1px solid #f0f0f0;
         }
 
-        .sessions-table tbody tr:hover {
-            background-color: #fafafa;
+        .session-exercises-table tbody tr:last-child td {
+            border-bottom: none;
         }
 
-        .session-date {
-            font-weight: 500;
-            color: #1a1a2e;
+        .session-exercises-table tbody tr:hover {
+            background: #fafafa;
         }
 
-        .session-exercise {
+        .exercise-name-link {
             font-weight: 600;
             color: #6c63ff;
+            text-decoration: none;
         }
 
-        .session-stats {
-            color: #666;
-            font-size: 14px;
+        .exercise-name-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-delete {
+            background: none;
+            border: 1px solid #eee;
+            color: #ccc;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #fff0f0;
+            border-color: #f5c6c6;
+            color: #e55;
         }
 
         .empty-state {
@@ -115,39 +155,55 @@
         <ul class="nav-links">
             <li><a href="/">Home</a></li>
             <li><a href="/sessions">Sessions</a></li>
+            <li><a href="/prs">PRs</a></li>
+            <li><a href="/progress">Progress</a></li>
             <li><a href="/log" class="btn-nav">Log Workout</a></li>
         </ul>
     </nav>
 
     <div class="page-header">
         <h1>Your Workout Sessions</h1>
-        <p>Complete history of all your logged workouts.</p>
+        <p>Complete history of all your logged workouts. Click an exercise to view its progress chart.</p>
     </div>
 
     <div class="sessions-container">
         {% if sessions %}
-            <table class="sessions-table">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Exercise</th>
-                        <th>Sets</th>
-                        <th>Reps</th>
-                        <th>Weight (lbs)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for session in sessions %}
-                        <tr>
-                            <td class="session-date">{{ session[0] }}</td>
-                            <td class="session-exercise">{{ session[1] }}</td>
-                            <td class="session-stats">{{ session[2] }}</td>
-                            <td class="session-stats">{{ session[3] }}</td>
-                            <td class="session-stats">{{ session[4] }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            {% for session in sessions %}
+                <div class="session-card">
+                    <div class="session-card-header">
+                        <span class="session-card-date">{{ session.date }}</span>
+                        <span class="session-exercise-count">{{ session.exercises | length }} exercise{{ 's' if session.exercises | length != 1 }}</span>
+                    </div>
+                    <table class="session-exercises-table">
+                        <thead>
+                            <tr>
+                                <th>Exercise</th>
+                                <th>Sets</th>
+                                <th>Reps</th>
+                                <th>Weight (lbs)</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ex in session.exercises %}
+                                <tr>
+                                    <td>
+                                        <a href="/progress?exercise={{ ex.exercise | urlencode }}" class="exercise-name-link">{{ ex.exercise }}</a>
+                                    </td>
+                                    <td>{{ ex.sets }}</td>
+                                    <td>{{ ex.reps }}</td>
+                                    <td>{{ ex.weight }}</td>
+                                    <td>
+                                        <form method="POST" action="/delete_exercise/{{ ex.exercise_id }}" style="display:inline;" onsubmit="return confirm('Remove this exercise?')">
+                                            <button type="submit" class="btn-delete">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
         {% else %}
             <div class="empty-state">
                 <h2>No workouts yet</h2>

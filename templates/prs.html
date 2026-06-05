@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Records - Workout Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .page-header {
+            padding: 60px 64px 40px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            font-size: 15px;
+            color: #666;
+        }
+
+        .prs-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 64px;
+        }
+
+        .prs-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .prs-table thead {
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .prs-table th {
+            text-align: left;
+            padding: 14px 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .prs-table td {
+            padding: 18px 0;
+            font-size: 15px;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .prs-table tbody tr:hover {
+            background-color: #fafafa;
+        }
+
+        .pr-rank {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ccc;
+            width: 36px;
+        }
+
+        .pr-rank.gold { color: #f5c518; }
+        .pr-rank.silver { color: #aaa; }
+        .pr-rank.bronze { color: #c8975a; }
+
+        .pr-exercise {
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .pr-exercise a {
+            color: #6c63ff;
+            text-decoration: none;
+        }
+
+        .pr-exercise a:hover {
+            text-decoration: underline;
+        }
+
+        .pr-weight {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1a1a2e;
+            letter-spacing: -0.5px;
+        }
+
+        .pr-weight-unit {
+            font-size: 13px;
+            font-weight: 500;
+            color: #aaa;
+            margin-left: 3px;
+        }
+
+        .pr-date {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .pr-detail {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 0;
+            color: #999;
+        }
+
+        .empty-state h2 {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+            margin-bottom: 24px;
+        }
+
+        .empty-state a {
+            display: inline-block;
+            background: #6c63ff;
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .empty-state a:hover {
+            background: #574fd6;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="nav-brand">WorkoutTracker</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/sessions">Sessions</a></li>
+            <li><a href="/prs">PRs</a></li>
+            <li><a href="/progress">Progress</a></li>
+            <li><a href="/log" class="btn-nav">Log Workout</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-header">
+        <h1>Personal Records</h1>
+        <p>Your best lifts ranked by heaviest weight.</p>
+    </div>
+
+    <div class="prs-container">
+        {% if prs %}
+            <table class="prs-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Exercise</th>
+                        <th>Best Weight</th>
+                        <th>Sets &times; Reps</th>
+                        <th>Date Set</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pr in prs %}
+                        {% set rank = loop.index %}
+                        <tr>
+                            <td class="pr-rank {% if rank == 1 %}gold{% elif rank == 2 %}silver{% elif rank == 3 %}bronze{% endif %}">
+                                #{{ rank }}
+                            </td>
+                            <td class="pr-exercise">
+                                <a href="/progress?exercise={{ pr[0] | urlencode }}">{{ pr[0] }}</a>
+                            </td>
+                            <td>
+                                <span class="pr-weight">{{ pr[3] }}</span>
+                                <span class="pr-weight-unit">lbs</span>
+                            </td>
+                            <td class="pr-detail">{{ pr[1] }} &times; {{ pr[2] }}</td>
+                            <td class="pr-date">{{ pr[4] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <h2>No records yet</h2>
+                <p>Log some workouts to see your personal records here.</p>
+                <a href="/log">Log a Workout</a>
+            </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress - Workout Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <style>
+        .page-header {
+            padding: 60px 64px 40px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            font-size: 15px;
+            color: #666;
+        }
+
+        .progress-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 64px;
+        }
+
+        .exercise-picker {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 40px;
+        }
+
+        .exercise-picker .field {
+            flex: 1;
+        }
+
+        .exercise-picker label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .exercise-picker select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #fff;
+            color: #1a1a2e;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23aaa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .exercise-picker select:focus {
+            outline: none;
+            border-color: #6c63ff;
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .btn-view {
+            background: #6c63ff;
+            color: #fff;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .btn-view:hover {
+            background: #574fd6;
+        }
+
+        .chart-card {
+            background: #fff;
+            border: 1px solid #f0f0f0;
+            border-radius: 16px;
+            padding: 32px;
+        }
+
+        .chart-card-header {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .chart-card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        .chart-card-subtitle {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .chart-wrapper {
+            margin-top: 24px;
+            position: relative;
+            height: 340px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 0;
+            color: #999;
+        }
+
+        .empty-state h2 {
+            font-size: 22px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+        }
+
+        .no-data-state {
+            text-align: center;
+            padding: 48px 0;
+            color: #bbb;
+        }
+
+        .no-data-state p {
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="nav-brand">WorkoutTracker</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/sessions">Sessions</a></li>
+            <li><a href="/prs">PRs</a></li>
+            <li><a href="/progress">Progress</a></li>
+            <li><a href="/log" class="btn-nav">Log Workout</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-header">
+        <h1>Progress</h1>
+        <p>Track how your max weight for any exercise has changed over time.</p>
+    </div>
+
+    <div class="progress-container">
+
+        <form method="GET" action="/progress" class="exercise-picker">
+            <div class="field">
+                <label for="exercise">Exercise</label>
+                <select name="exercise" id="exercise">
+                    <option value="">— Select an exercise —</option>
+                    {% for ex in exercises %}
+                        <option value="{{ ex }}" {% if ex == selected %}selected{% endif %}>{{ ex }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-view">View</button>
+        </form>
+
+        {% if exercises %}
+            {% if selected %}
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <span class="chart-card-title">{{ selected }}</span>
+                        <span class="chart-card-subtitle">max weight per session (lbs)</span>
+                    </div>
+                    {% if dates %}
+                        <div class="chart-wrapper">
+                            <canvas id="progressChart"></canvas>
+                        </div>
+                    {% else %}
+                        <div class="no-data-state">
+                            <p>No sessions logged for this exercise yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <h2>No exercises yet</h2>
+                <p>Log some workouts first to track progress.</p>
+            </div>
+        {% endif %}
+
+    </div>
+
+    {% if dates %}
+    <script>
+        const labels = {{ dates | tojson }};
+        const data = {{ weights | tojson }};
+
+        const ctx = document.getElementById('progressChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Max Weight (lbs)',
+                    data: data,
+                    borderColor: '#6c63ff',
+                    backgroundColor: 'rgba(108, 99, 255, 0.08)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#6c63ff',
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ctx.parsed.y + ' lbs'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#aaa', font: { size: 12 } }
+                    },
+                    y: {
+                        grid: { color: '#f5f5f5' },
+                        ticks: {
+                            color: '#aaa',
+                            font: { size: 12 },
+                            callback: val => val + ' lbs'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+    {% endif %}
+
+</body>
+</html>
